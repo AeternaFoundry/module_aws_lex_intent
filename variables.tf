@@ -66,6 +66,10 @@ Optional:
                 - content_type (required)
                 - group_number (optional)
             - response_card (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -149,6 +153,11 @@ EOT
         response_card = optional(string)
       }))
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
@@ -236,7 +245,7 @@ EOT
         v.slot == null || alltrue([for item in v.slot : ((length(item.slot_type) >= 1 && length(item.slot_type) <= 100) && (can(regex("^((AMAZON\\.)_?|[A-Za-z]_?)+", item.slot_type))))])
       )
     ])
-    error_message = "all of: must be between 1 and 100 characters"
+    error_message = "all of: must be between 1 and 100 characters; must match ^((AMAZON\\.)_?|[A-Za-z]_?)+"
   }
   validation {
     condition = alltrue([
@@ -244,7 +253,7 @@ EOT
         v.slot == null || alltrue([for item in v.slot : (item.slot_type_version == null || ((length(item.slot_type_version) >= 1 && length(item.slot_type_version) <= 64) && (can(regex("\\$LATEST|[0-9]+", item.slot_type_version)))))])
       )
     ])
-    error_message = "all of: must be between 1 and 64 characters"
+    error_message = "all of: must be between 1 and 64 characters; must match \\$LATEST|[0-9]+"
   }
   # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
